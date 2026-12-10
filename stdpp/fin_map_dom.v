@@ -291,27 +291,34 @@ Proof.
 Qed.
 
 Lemma dom_union_inv `{!RelDecision (∈@{D})} {A} (m : M A) (X1 X2 : D) :
+  dom m ≡ X1 ∪ X2 →
+  ∃ m1 m2, m = m1 ∪ m2 ∧ dom m1 ≡ X1 ∧ dom m2 ≡ X2.
+Proof.
+  intros. exists (filter (λ '(k,x), k ∈ X1) m), (filter (λ '(k,x), k ∈ X2) m).
+  split_and!.
+  - apply map_eq; intros i. apply option_eq; intros x.
+    rewrite lookup_union_Some_raw,
+      !map_lookup_filter_Some, map_lookup_filter_None.
+    split; [|naive_solver].
+    intros Hmi. destruct (decide (i ∈ X1)); [by auto|].
+    cut (i ∈ X2); [naive_solver|].
+    apply elem_of_dom_2 in Hmi. by set_solver.
+  - apply dom_filter; intros i; split; [|naive_solver].
+    intros. assert (is_Some (m !! i)) as [x ?] by (apply elem_of_dom; set_solver).
+    naive_solver.
+  - apply dom_filter; intros i; split; [|naive_solver].
+    intros. assert (is_Some (m !! i)) as [x ?] by (apply elem_of_dom; set_solver).
+    naive_solver.
+Qed.
+
+Lemma dom_disjoint_union_inv `{!RelDecision (∈@{D})} {A} (m : M A) (X1 X2 : D) :
   X1 ## X2 →
   dom m ≡ X1 ∪ X2 →
   ∃ m1 m2, m = m1 ∪ m2 ∧ m1 ##ₘ m2 ∧ dom m1 ≡ X1 ∧ dom m2 ≡ X2.
 Proof.
-  intros.
-  exists (filter (λ '(k,x), k ∈ X1) m), (filter (λ '(k,x), k ∉ X1) m).
-  assert (filter (λ '(k, _), k ∈ X1) m ##ₘ filter (λ '(k, _), k ∉ X1) m).
-  { apply map_disjoint_filter_complement. }
-  split_and!; [|done| |].
-  - apply map_eq; intros i. apply option_eq; intros x.
-    rewrite lookup_union_Some, !map_lookup_filter_Some by done.
-    destruct (decide (i ∈ X1)); naive_solver.
-  - apply dom_filter; intros i; split; [|naive_solver].
-    intros. assert (is_Some (m !! i)) as [x ?] by (apply elem_of_dom; set_solver).
-    naive_solver.
-  - apply dom_filter; intros i; split.
-    + intros. assert (is_Some (m !! i)) as [x ?] by (apply elem_of_dom; set_solver).
-      naive_solver.
-    + intros (x&?&?). apply dec_stable; intros ?.
-      assert (m !! i = None) by (apply not_elem_of_dom; set_solver).
-      naive_solver.
+  intros Hdisj ?.
+  destruct (dom_union_inv m X1 X2) as (m1 & m2 & -> & HX1 & HX2); [done|].
+  rewrite <-HX1, <-HX2 in Hdisj. apply map_disjoint_dom in Hdisj. naive_solver.
 Qed.
 
 Lemma dom_set_to_map {A} `{!Elements K D, !FinSet K D} (f : K → A) (X : D) :
@@ -420,11 +427,17 @@ Section leibniz.
   Lemma dom_map_zip_with_L {A B C} (f : A → B → C) (ma : M A) (mb : M B) :
     dom (map_zip_with f ma mb) = dom ma ∩ dom mb.
   Proof. unfold_leibniz. apply dom_map_zip_with. Qed.
+
   Lemma dom_union_inv_L `{!RelDecision (∈@{D})} {A} (m : M A) (X1 X2 : D) :
+    dom m = X1 ∪ X2 →
+    ∃ m1 m2, m = m1 ∪ m2 ∧ dom m1 = X1 ∧ dom m2 = X2.
+  Proof. unfold_leibniz. apply dom_union_inv. Qed.
+  Lemma dom_disjoint_union_inv_L `{!RelDecision (∈@{D})} {A} (m : M A) (X1 X2 : D) :
     X1 ## X2 →
     dom m = X1 ∪ X2 →
     ∃ m1 m2, m = m1 ∪ m2 ∧ m1 ##ₘ m2 ∧ dom m1 = X1 ∧ dom m2 = X2.
-  Proof. unfold_leibniz. apply dom_union_inv. Qed.
+  Proof. unfold_leibniz. apply dom_disjoint_union_inv. Qed.
+
   Lemma dom_set_to_map_L {A} `{!Elements K D, !FinSet K D} (f : K → A) (X : D) :
     dom (set_to_map f X : M A) = X.
   Proof. unfold_leibniz. apply dom_set_to_map. Qed.
