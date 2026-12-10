@@ -74,6 +74,8 @@ Rocq 9.3 is supported now, and Rocq 9.0 and 9.1 are no longer supported.
 - Rename `alter_id'` → `alter_id_lookup_None`.
 - Add parsing only notations to construct sets and maps with a type annotation:
   `∅@{C}`, `{[ x ]}@{C}`, `{[+ x +]}@{C}`, and `{[ i := x ]}@{M}`.
+- Generalize lemma `dom_union_inv(_L)` to avoid disjointness condition (`##`).
+  Add new lemma `dom_disjoint_union_inv(_L)` for the version with disjointness.
 
 **Changes in `stdpp_bitvector`:**
 
@@ -89,6 +91,9 @@ s/\bvlookup_insert_self\b/vlookup_insert_id/g
 s/\bvlookup_insert\b/vlookup_insert_eq/g
 s/\bvinsert\b/insert/g
 s/\balter_id'\b/alter_id_lookup_None/g
+# dom_union_inv
+s/\bdom_union_inv\b/dom_disjoint_union_inv/g
+s/\bdom_union_inv_L\b/dom_disjoint_union_inv_L/g
 ```
 
 ## std++ 1.13.0 (2026-03-05)
