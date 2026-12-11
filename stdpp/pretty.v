@@ -12,7 +12,14 @@ Definition pretty_N_char (x : N) : ascii :=
   end%char%N.
 Lemma pretty_N_char_inj x y :
   (x < 10)%N → (y < 10)%N → pretty_N_char x = pretty_N_char y → x = y.
-Proof. compute; intros. by repeat (discriminate || case_match). Qed.
+Proof.
+  intros Hx Hy.
+  assert (x = 0 ∨ x = 1 ∨ x = 2 ∨ x = 3 ∨ x = 4 ∨ x = 5 ∨
+          x = 6 ∨ x = 7 ∨ x = 8 ∨ x = 9)%N by lia.
+  assert (y = 0 ∨ y = 1 ∨ y = 2 ∨ y = 3 ∨ y = 4 ∨ y = 5 ∨
+          y = 6 ∨ y = 7 ∨ y = 8 ∨ y = 9)%N by lia.
+  by destruct_or!; subst.
+Qed.
 
 Fixpoint pretty_N_go_help (x : N) (acc : Acc (<)%N x) (s : string) : string :=
   match decide (0 < x)%N with
