@@ -197,8 +197,9 @@ Section fmap.
   Lemma list_fmap_insert l i x: f <$> <[i:=x]>l = <[i:=f x]>(f <$> l).
   Proof. revert i. by induction l; intros [|i]; f_equal/=. Qed.
   Lemma list_fmap_alter (g : A → A) (h : B → B) l i :
-    Forall (λ x, f (g x) = h (f x)) l → f <$> alter g i l = alter h i (f <$> l).
-  Proof. intros Hl. revert i. by induction Hl; intros [|i]; f_equal/=. Qed.
+    (∀ x, l !! i = Some x → f (g x) = h (f x)) →
+    f <$> alter g i l = alter h i (f <$> l).
+  Proof. revert i. induction l; intros [|i] ?; f_equal/=; auto. Qed.
   Lemma list_fmap_delete l i : f <$> (delete i l) = delete i (f <$> l).
   Proof.
     revert i. induction l; intros i; destruct i; csimpl; eauto.
