@@ -76,6 +76,7 @@ Rocq 9.3 is supported now, and Rocq 9.0 and 9.1 are no longer supported.
   `∅@{C}`, `{[ x ]}@{C}`, `{[+ x +]}@{C}`, and `{[ i := x ]}@{M}`.
 - Generalize lemma `dom_union_inv(_L)` to avoid disjointness condition (`##`).
   Add new lemma `dom_disjoint_union_inv(_L)` for the version with disjointness.
+- Generalize `list_fmap_alter`. (by Alban Reynaud Michez)
 
 **Changes in `stdpp_bitvector`:**
 
